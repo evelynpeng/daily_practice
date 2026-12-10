@@ -110,6 +110,8 @@
   .node.lock .dot { background:#e5e7eb; box-shadow:0 0 0 3px #d1d5db inset; opacity:.7; } .node.now .dot { width:74px; height:74px; background:#fff; box-shadow:0 0 0 4px var(--accent); animation:bounce .8s ease infinite alternate; } .node.now .dot svg { width:100%; height:100%; }
   .victory .av-big svg { width:150px; height:180px; }
   .item .e svg.shirt { width:54px; height:54px; display:block; margin:0 auto; }
+  .item.locked { opacity:.55; }
+  .row4 { display:flex; gap:10px; justify-content:center; } .art .row4 svg { width:76px; height:76px; }
   .ver { text-align:center; color:#9ca3af; font-size:13px; margin:18px 0 6px; }
   /* shop, team, themes, boss */
   .books { flex-wrap:wrap; gap:8px; margin-bottom:12px; } .books .btn { flex:1 1 30%; font-size:15px; padding:10px 4px; }
@@ -123,6 +125,12 @@
   body[data-bg="sunset"] { background:linear-gradient(180deg,#ffe3d1,#ffd1e3) fixed; }
   body[data-bg="mint"] { background:linear-gradient(180deg,#dcf7e8,#f2fff8) fixed; }
   body[data-bg="candy"] { background:radial-gradient(#ffc2de 2px,transparent 2.5px) 0 0/24px 24px,#fff0f7; }
+  body[data-bg="ocean"] { background:linear-gradient(180deg,#d6f3ff,#eaf9ff 55%,#bfe9f7) fixed; }
+  body[data-bg="forest"] { background:radial-gradient(#bde5c3 3px,transparent 3.5px) 0 0/40px 40px,#eefaf0; }
+  body[data-bg="rainbow"] { background:linear-gradient(135deg,#ffe3e3,#fff3d6,#e3f7e3,#ddeeff,#efe3ff) fixed; }
+  body[data-bg="lemon"] { background:radial-gradient(#ffe97a 2px,transparent 2.5px) 0 0/26px 26px,#fffde8; }
+  body[data-bg="lavender"] { background:linear-gradient(180deg,#ece6ff,#f8f5ff) fixed; }
+  body[data-bg="peach"] { background:linear-gradient(180deg,#ffe9dc,#fff6ef) fixed; }
   body[data-bg="stars"] { background:radial-gradient(#ffd966 2px,transparent 2.5px) 0 0/32px 32px,#fffbea; }
   .mon { font-size:46px; line-height:40px; } .mon.hit { animation:shake .45s; }
   @keyframes shake { 25% { transform:translateX(-10px) rotate(-10deg); } 75% { transform:translateX(10px) rotate(10deg); } }
@@ -275,6 +283,15 @@ function qGrid(){
   const r=ri(2,4), c=ri(2,5);
   return numQ('Geometry','This rectangle is covered by equal squares.<br>How many squares are there?', gridSVG(r,c), r*c, ['Count the squares in one row. How many rows are there?','Add the rows together.']);
 }
+function qFaces(){
+  const what = pick(['faces','edges','corners']), [name,emoji] = pick([['cube','🎲'],['rectangular prism','📦']]), ans = {faces:6,edges:12,corners:8}[what];
+  return choice('Geometry',`How many <b>${what}</b> does a ${name} have?`, `<div class="emoji">${emoji}</div>`, String(ans), ['4','5','6','8','10','12'], ['A cube is like a dice. Count them one by one.','A face is a flat side. An edge is where two faces meet. A corner is where edges meet.']);
+}
+function qOddOne(){
+  const kinds = shuffle(['triangle','square','pentagon','hexagon','circle']), A = kinds[0], B = kinds[1], odd = ri(0,3);
+  const art = `<div class="row4">${[0,1,2,3].map(i=>shapeSVG(i===odd?B:A)).join('')}</div>`;
+  return choice('Geometry','One of these shapes is different.<br>Which kind is the different one?', art, SHAPES[B].name, kinds.slice(0,4).map(k=>SHAPES[k].name), ['Count the sides of each shape.']);
+}
 const RIDDLES = [
   ['I have 3 sides and 3 corners.','triangle','2D'], ['I have 4 equal sides and 4 square corners.','square','2D'],
   ['I have 4 square corners. Two sides are long and two are short.','rectangle','2D'], ['I have 5 sides.','pentagon','2D'],
@@ -350,6 +367,7 @@ function qLength(){
 
 /* ============ Level 2 (unlocked at 90%+ average): near grade-3, still one short daily session ============ */
 const fmtT = (h,m) => `${h}:${pad2(m)}`;
+function qDivFact(a,b){ return { topic:'Division ÷', html:`<div class="big">${a} ÷ ${b} = ?</div>`, answer:String(a/b), fact:`d:${a}/${b}`, hint:[`What number times ${b} makes ${a}?`,'Division is multiplication backwards.'] }; }
 function qDiv(){ const b=ri(2,9), c=ri(2,9); return { topic:'⬆️ Division', html:`<div class="big">${b*c} ÷ ${b} = ?</div>`, answer:String(c), fact:`d:${b*c}/${b}`, hint:[`What number times ${b} makes ${b*c}?`,'Division is multiplication backwards.'] }; }
 function qWord(){
   const t = ri(0,2), thing = pick(['pencils','apples','stickers','toy cars']), box = pick(['boxes','bags','baskets']);
@@ -394,11 +412,11 @@ function tilt(cnt, protect=[]){
 }
 const KIDS = {
   Ethan: {
-    cls:'ethan', desc:'Grade 2 · Multiplication · Number & Ops · Geometry · Algebra · Measurement (30 questions)',
+    cls:'ethan', desc:'Grade 2 · Multiply & Divide · Geometry · Number & Ops · Algebra · Measurement (30 questions)',
     build(){
       const seen = new Set(), mul = [];
       ADAPT.weak.filter(f=>f[0]==='m').slice(0,3).forEach(f=>{ const [a,b] = f.slice(2).split('x').map(Number); seen.add(Math.min(a,b)+'x'+Math.max(a,b)); mul.push(qMul(a,b,'Multiply 1–9')); });
-      for(let tries=0; mul.length<15; tries++){
+      for(let tries=0; mul.length<11; tries++){
         const a = rnd()<.6 ? ri(6,9) : ri(1,9), b = ri(1,9), k = Math.min(a,b)+'x'+Math.max(a,b);
         if(seen.has(k)) continue;
         if(tries<60 && (ADAPT.mastery[k]||0)>=MASTER_N) continue;     // gold facts rest; the grey ones come up
@@ -406,27 +424,30 @@ const KIDS = {
         mul.push(mul.length%5===4 ? qMissing(a,b,'Multiply 1–9') : qMul(a,b,'Multiply 1–9'));
       }
       // teacher feedback: Number & Ops approaching, Geometry needs work, Algebra + Measurement at grade level
+      const divs = [], seenD = new Set();      // division: he has just started learning it
+      ADAPT.weak.filter(f=>f[0]==='d').slice(0,2).forEach(f=>{ const [a,b] = f.slice(2).split('/').map(Number); seenD.add(a+'/'+b); divs.push(qDivFact(a,b)); });
+      for(let tries=0; divs.length<4; tries++){ const b=ri(2,9), c=ri(2,9), k=b*c+'/'+b; if(seenD.has(k)) continue; if(tries<40 && (ADAPT.mastery[mkey(b,c)]||0)>=MASTER_N) continue; seenD.add(k); divs.push(qDivFact(b*c,b)); }
       const plan = {
         'Number & Ops':[qPlace,qCompare,qAddSub100,qSkip],
-        'Geometry':[qName,qSides,qPerim,qFrac,qGrid,qRiddle,q3D],
+        'Geometry':[qName,qSides,qPerim,qFrac,qGrid,qRiddle,q3D,qFaces,qOddOne],
         'Algebra':[()=>rnd()<.5?qEvenOdd():qMissAdd(), qArray],
         'Measurement':[qClock, ()=>rnd()<.5?qMoney():qLength()]
       };
-      const cnt = {'Number & Ops':4, 'Geometry':7, 'Algebra':2, 'Measurement':2};
+      const cnt = {'Number & Ops':3, 'Geometry':10, 'Algebra':1, 'Measurement':1};
       tilt(cnt);
       const rest = [];
       for(const [dom,fns] of Object.entries(plan)){ const order = shuffle(fns); for(let i=0;i<cnt[dom];i++) rest.push(...uniq(1, order[i%order.length])); }
-      if(levelStatus('Ethan').unlocked){      // strong week? swap 5 of the easier questions for slightly harder ones (never the geometry)
-        const hard = [...uniq(2,qDiv), ...uniq(1,qWord), ...uniq(1,qFracCmp), ...uniq(1,qThree)];
+      if(levelStatus('Ethan').unlocked){      // (the picks below replace Number/Algebra/Measurement, never Geometry or Division)      // strong week? swap 5 of the easier questions for slightly harder ones (never the geometry)
+        const hard = [...uniq(2,qWord), ...uniq(1,qFracCmp), ...uniq(1,qThree), ...uniq(1,qRound)];
         shuffle(rest.map((q,i)=>[q,i]).filter(([q])=>q.topic!=='Geometry').map(([,i])=>i)).slice(0,hard.length).forEach((i,j)=>{ rest[i] = hard[j]; });
       }
-      return shuffle([...mul, ...rest]);
+      return shuffle([...mul, ...divs, ...rest]);
     }
   },
   Luke: {
-    cls:'luke', desc:'Grade 1 · Add/Subtract within 20 (進位/退位) + ×2 ×3 ×4 (12 questions)',
+    cls:'luke', desc:'Grade 1 · Add/Subtract within 20 (進位/退位) + ×2 ×3 ×4 ×5 (12 questions)',
     build(){
-      const cnt = {'Add 進位':3, 'Subtract 退位':3, 'Multiply ×4':3, 'Multiply ×3':2, 'Multiply ×2':1};
+      const cnt = {'Add 進位':3, 'Subtract 退位':3, 'Multiply ×4':3, 'Multiply ×3':1, 'Multiply ×2':1, 'Multiply ×5':1};
       tilt(cnt, ['Multiply ×4']);               // ×4 is the weak spot: never drop below 3
       const out = [], seenA = new Set(), seenS = new Set(), seenM = new Set();
       ADAPT.weak.slice(0,3).forEach(f=>{          // facts missed before come back (max 3)
@@ -437,7 +458,7 @@ const KIDS = {
       });
       for(let i=0;i<cnt['Add 進位'];i++){ let a,b,k; do{ a=ri(2,9); b=ri(2,9); k=Math.min(a,b)+'+'+Math.max(a,b); }while(a+b<11||seenA.has(k)); seenA.add(k); out.push(qAdd(a,b)); }
       for(let i=0;i<cnt['Subtract 退位'];i++){ let m,sb,k; do{ m=ri(11,18); sb=ri(m%10+1,9); k=m+'-'+sb; }while(seenS.has(k)); seenS.add(k); out.push(qSub(m,sb)); }
-      for(const T of ['Multiply ×4','Multiply ×3','Multiply ×2']){ const t = +T.slice(-1); for(let i=0;i<cnt[T];i++){ let b,k,g=0; do{ b=ri(2,9); k=t+'x'+b; g++; }while(seenM.has(k) || (g<25 && (ADAPT.mastery[mkey(t,b)]||0)>=MASTER_N)); seenM.add(k); out.push(qMul(t,b,T)); } }
+      for(const T of ['Multiply ×4','Multiply ×5','Multiply ×3','Multiply ×2']){ const t = +T.slice(-1); for(let i=0;i<cnt[T];i++){ let b,k,g=0; do{ b=ri(2,9); k=t+'x'+b; g++; }while(seenM.has(k) || (g<25 && (ADAPT.mastery[mkey(t,b)]||0)>=MASTER_N)); seenM.add(k); out.push(qMul(t,b,T)); } }
       return shuffle(out);
     }
   }
@@ -577,7 +598,7 @@ function dialog(msg, buttons){
 }
 
 /* ============ app ============ */
-const APP_VERSION = 'v18 · 2026-11-17';     // bump together with CACHE in sw.js on every release
+const APP_VERSION = 'v19 · 2026-12-09';     // bump together with CACHE in sw.js on every release
 const app = $('#app');
 let S = null, SP = null;
 const SESSION_COINS = 60;     // coins for a perfect first-try session (+10 for finishing, +10 for 3 stars)
@@ -587,9 +608,11 @@ const starsOf = pct => pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
 const coinsOf = n => (load()._coins||{})[n] || 0;
 function addCoins(n, k){ const d = load(); d._coins = d._coins || {}; d._coins[n] = Math.max(0,(d._coins[n]||0)+k); save(d); }
 const SHOP = {
-  pet:[...['🦄','🐉','🦖','🐙','🦋','🐧','🦁','🐬'].map(e=>({id:e,emoji:e,price:25}))],
-  bg: [{id:'sky',emoji:'☁️',price:30},{id:'sunset',emoji:'🌅',price:30},{id:'mint',emoji:'🌿',price:30},{id:'candy',emoji:'🍬',price:30},{id:'stars',emoji:'⭐',price:30}],
-  pen:[{id:'fire',emoji:'🔥',price:40},{id:'galaxy',emoji:'🌌',price:40},{id:'glitter',emoji:'✨',price:40}]
+  pet:[...['🦄','🐉','🦖','🐙','🦋','🐧','🦁','🐬'].map(e=>({id:e,emoji:e,price:25})), ...[['🦕',4],['🐳',5],['🦜',6],['🐘',7],['🦒',8],['🐲',9]].map(([e,lv])=>({id:e,emoji:e,price:60,lv}))],
+  bg: [{id:'sky',emoji:'☁️',price:30},{id:'sunset',emoji:'🌅',price:30},{id:'mint',emoji:'🌿',price:30},{id:'candy',emoji:'🍬',price:30},{id:'stars',emoji:'⭐',price:30},
+       {id:'ocean',emoji:'🌊',price:50,lv:3},{id:'forest',emoji:'🌲',price:50,lv:4},{id:'rainbow',emoji:'🌈',price:60,lv:5},{id:'lemon',emoji:'🍋',price:50,lv:6},{id:'lavender',emoji:'🪻',price:60,lv:7},{id:'peach',emoji:'🍑',price:60,lv:8}],
+  pen:[{id:'fire',emoji:'🔥',price:40},{id:'galaxy',emoji:'🌌',price:40},{id:'glitter',emoji:'✨',price:40},
+       {id:'neon',emoji:'💠',price:70,lv:5},{id:'candy',emoji:'🍭',price:70,lv:6},{id:'ocean',emoji:'🫧',price:80,lv:8}]
 };
 const SHOP_TITLES = {pet:'🐾 Running pets 跑步小夥伴', bg:'🖼️ Backgrounds 背景', pen:'🖍️ Magic pens 魔法筆'};
 function shopOf(n){ const x = (load()._shop||{})[n] || {}; return { owned:x.owned||[], equip:x.equip||{} }; }
@@ -598,15 +621,16 @@ function applyTheme(n){ document.body.dataset.bg = (n && shopOf(n).equip.bg) || 
 
 function shop(name, msg=''){
   document.body.className = KIDS[name].cls; applyTheme(name); S = null;
-  const sh = shopOf(name), c = coinsOf(name);
+  const sh = shopOf(name), c = coinsOf(name), myLv = levelOf(xpOf(name)).lv;
   app.innerHTML = `<div class="narrow"><h1>🛒 ${name}'s Shop</h1><div class="sub">🪙 ${c} coins · answer questions to earn more · tap an item to buy it or use it</div>
     ${msg?`<div class="fb bad">${msg}</div>`:''}` +
     Object.entries(SHOP).map(([kind,items])=>`<h3 style="margin:18px 0 8px">${SHOP_TITLES[kind]}</h3><div class="grid shop">${items.map(it=>{
-      const own = sh.owned.includes(kind+':'+it.id), on = sh.equip[kind]===it.id;
-      return `<button class="item ${on?'on':''}" data-it="${kind}|${it.id}|${it.price}"><span class="e">${it.emoji}</span><small>${on?'✓ using':own?'owned':'🪙 '+it.price}</small></button>`; }).join('')}</div>`).join('') +
+      const own = sh.owned.includes(kind+':'+it.id), on = sh.equip[kind]===it.id, locked = !own && (it.lv||0) > myLv;
+      return `<button class="item ${on?'on':''} ${locked?'locked':''}" data-it="${kind}|${it.id}|${it.price}|${it.lv||0}"><span class="e">${it.emoji}</span><small>${on?'✓ using':own?'owned':(locked?`🔒 Lv ${it.lv} · `:'')+'🪙 '+it.price}</small></button>`; }).join('')}</div>`).join('') +
     `<div class="row"><button class="btn" id="home">Home</button></div></div>`;
   app.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{
-    const [kind,id,price] = b.dataset.it.split('|'), x = shopOf(name), own = x.owned.includes(kind+':'+id);
+    const [kind,id,price,lvReq] = b.dataset.it.split('|'), x = shopOf(name), own = x.owned.includes(kind+':'+id);
+    if(!own && +lvReq > myLv) return shop(name, `Reach Lv ${lvReq} to unlock this! 升到 Lv ${lvReq} 才能買 (you're Lv ${myLv})`);
     if(own){ if(x.equip[kind]===id) delete x.equip[kind]; else x.equip[kind] = id; setShop(name,x); return shop(name); }
     if(c < +price) return shop(name, `Need ${price-c} more 🪙 — keep practicing! 再加油`);
     addCoins(name,-price); x.owned.push(kind+':'+id); x.equip[kind] = id; setShop(name,x); shop(name); burst(20);
@@ -620,10 +644,16 @@ const HAIR_NAMES = { spiky:'Spiky 刺刺', bangs:'Bangs 瀏海', short:'Short �
 const WEAR = {
   top:[ {id:'tee_blue',emoji:'👕',price:20,color:'#4f8cff'}, {id:'tee_red',emoji:'👕',price:20,color:'#e5484d'}, {id:'tee_green',emoji:'👕',price:20,color:'#2fb36b'}, {id:'tee_yellow',emoji:'👕',price:20,color:'#f5c542'},
         {id:'cars',emoji:'🚗',price:30,color:'#1f2937',print:'🚗'}, {id:'blocks',emoji:'⛏️',price:30,color:'#7a5c45',print:'⛏️'}, {id:'star',emoji:'⭐',price:30,color:'#23305e',print:'⭐'},
-        {id:'piano',emoji:'🎹',price:30,color:'#f3f4f6',print:'🎹'}, {id:'panda',emoji:'🐼',price:40,color:'#f3f4f6',print:'🐼'}, {id:'rainbow',emoji:'🌈',price:40,color:'#ffffff',print:'🌈'} ],
-  hat:[ {id:'cap',emoji:'🧢',price:30}, {id:'crown',emoji:'👑',price:60}, {id:'wizard',emoji:'🧙',price:50}, {id:'party',emoji:'🥳',price:40}, {id:'chef',emoji:'👨‍🍳',price:40} ],
-  face:[ {id:'glasses',emoji:'👓',price:25}, {id:'sunglasses',emoji:'🕶️',price:35}, {id:'stars',emoji:'🤩',price:40} ],
-  extra:[ {id:'cape',emoji:'🦸',price:50}, {id:'bowtie',emoji:'🎀',price:25}, {id:'phones',emoji:'🎧',price:45}, {id:'medal',emoji:'🏅',price:35} ]
+        {id:'piano',emoji:'🎹',price:30,color:'#f3f4f6',print:'🎹'}, {id:'panda',emoji:'🐼',price:40,color:'#f3f4f6',print:'🐼'}, {id:'rainbow',emoji:'🌈',price:40,color:'#ffffff',print:'🌈'},
+        {id:'tee_purple',emoji:'👕',price:40,lv:3,color:'#8b5cf6'}, {id:'tee_pink',emoji:'👕',price:40,lv:3,color:'#f472b6'}, {id:'tee_orange',emoji:'👕',price:40,lv:3,color:'#ff9a3c'},
+        {id:'dino',emoji:'🦖',price:60,lv:5,color:'#2fb36b',print:'🦖'}, {id:'rocket',emoji:'🚀',price:60,lv:5,color:'#23305e',print:'🚀'}, {id:'soccer',emoji:'⚽',price:60,lv:5,color:'#ffffff',print:'⚽'},
+        {id:'pizza',emoji:'🍕',price:70,lv:7,color:'#f5c542',print:'🍕'}, {id:'robot',emoji:'🤖',price:70,lv:7,color:'#9ca3af',print:'🤖'}, {id:'shark',emoji:'🦈',price:80,lv:9,color:'#4f8cff',print:'🦈'}, {id:'unicorn',emoji:'🦄',price:90,lv:10,color:'#f9a8d4',print:'🦄'} ],
+  hat:[ {id:'cap',emoji:'🧢',price:30}, {id:'crown',emoji:'👑',price:60}, {id:'wizard',emoji:'🧙',price:50}, {id:'party',emoji:'🥳',price:40}, {id:'chef',emoji:'👨‍🍳',price:40},
+        {id:'beanie',emoji:'🧶',price:50,lv:3}, {id:'cowboy',emoji:'🤠',price:70,lv:5}, {id:'ninja',emoji:'🥷',price:70,lv:6}, {id:'bunny',emoji:'🐰',price:80,lv:8}, {id:'astro',emoji:'👨‍🚀',price:120,lv:10} ],
+  face:[ {id:'glasses',emoji:'👓',price:25}, {id:'sunglasses',emoji:'🕶️',price:35}, {id:'stars',emoji:'🤩',price:40},
+         {id:'clown',emoji:'🤡',price:40,lv:3}, {id:'hero',emoji:'🦸',price:60,lv:4}, {id:'stache',emoji:'🥸',price:50,lv:6} ],
+  extra:[ {id:'cape',emoji:'🦸',price:50}, {id:'bowtie',emoji:'🎀',price:25}, {id:'phones',emoji:'🎧',price:45}, {id:'medal',emoji:'🏅',price:35},
+          {id:'scarf',emoji:'🧣',price:60,lv:4}, {id:'balloon',emoji:'🎈',price:50,lv:5}, {id:'wings',emoji:'🪽',price:100,lv:8}, {id:'jetpack',emoji:'🚀',price:120,lv:10} ]
 };
 const shirtIcon = (color,print) => `<svg viewBox="0 0 56 56" class="shirt"><polygon points="4,18 14,10 22,6 34,6 42,10 52,18 44,27 40,23 40,50 16,50 16,23 12,27" fill="${color}" stroke="${shade(color,.7)}" stroke-width="2" stroke-linejoin="round"/>${print?`<text x="28" y="38" font-size="17" text-anchor="middle">${print}</text>`:''}</svg>`;
 const WEAR_TITLES = { top:'👕 Shirts 上衣', hat:'🎩 Hats 帽子', face:'🕶️ Glasses 眼鏡', extra:'✨ Extras 配件' };
@@ -650,12 +680,15 @@ function hairOps(style, hc){
 function avatarOps(name){
   const a = avatarOf(name), eq = shopOf(name).equip, ops = [], skin = a.skin, hc = a.hc, line = shade(skin,.82);
   const top = WEAR.top.find(t=>t.id===eq.top) || { color:'#9ca3af' }, tc = top.color, td = shade(tc,.8);
+  if(eq.extra==='wings') ops.push(P_([[62,160],[14,126],[4,170],[22,204],[62,198]],'#ffffff',{stroke:'#d1d5db',sw:2}), P_([[138,160],[186,126],[196,170],[178,204],[138,198]],'#ffffff',{stroke:'#d1d5db',sw:2}));
+  if(eq.extra==='jetpack') ops.push(R_(32,158,28,58,'#9ca3af',{r:9,stroke:'#6b7280',sw:2}), R_(140,158,28,58,'#9ca3af',{r:9,stroke:'#6b7280',sw:2}), P_([[38,218],[54,218],[46,240]],'#ff9a3c'), P_([[146,218],[162,218],[154,240]],'#ff9a3c'));
   if(eq.extra==='cape') ops.push(P_([[58,150],[142,150],[184,238],[16,238]],'#e5484d',{stroke:'#b9343a',sw:2}));
   ops.push(P_([[62,164],[42,176],[30,224],[50,230],[64,198]],tc,{stroke:td,sw:2}), P_([[138,164],[158,176],[170,224],[150,230],[136,198]],tc,{stroke:td,sw:2}),
            E_(40,232,10,10,skin,{stroke:line,sw:1.5}), E_(160,232,10,10,skin,{stroke:line,sw:1.5}),
            P_([[62,164],[82,150],[118,150],[138,164],[150,240],[50,240]],tc,{stroke:td,sw:2}));
   if(top.print) ops.push(T_(100,208,top.print,38));
   ops.push(R_(88,134,24,20,skin), E_(100,153,14,7,skin));
+  if(eq.extra==='scarf') ops.push(R_(78,146,44,17,'#e5484d',{r:7,stroke:'#b9343a',sw:2}), P_([[106,160],[122,160],[126,200],[110,202]],'#e5484d',{stroke:'#b9343a',sw:2}), L_([[84,154],[116,154]],'#ffffff',3), L_([[110,180],[124,180]],'#ffffff',3));
   if(eq.extra==='bowtie') ops.push(P_([[100,160],[80,150],[80,170]],'#e5484d',{stroke:'#b9343a',sw:1.5}), P_([[100,160],[120,150],[120,170]],'#e5484d',{stroke:'#b9343a',sw:1.5}), E_(100,160,5,5,'#b9343a'));
   if(eq.extra==='medal') ops.push(L_([[84,152],[100,188],[116,152]],'#e5484d',4), E_(100,194,11,11,'#ffd166',{stroke:'#d49a00',sw:2}), E_(100,194,5,5,null,{stroke:'#d49a00',sw:1.5}));
   ops.push(E_(48,102,8,11,skin,{stroke:line,sw:1.5}), E_(152,102,8,11,skin,{stroke:line,sw:1.5}), E_(100,98,52,54,skin,{stroke:line,sw:1.5}));
@@ -665,10 +698,19 @@ function avatarOps(name){
            E_(80,103,6,8,'#2b2b2b'), E_(120,103,6,8,'#2b2b2b'), E_(82,100,2,2.5,'#ffffff'), E_(122,100,2,2.5,'#ffffff'),
            E_(66,118,9,5,'#ff8fa3',{op:.45}), E_(134,118,9,5,'#ff8fa3',{op:.45}),
            L_([[98,113],[100,116],[102,113]],line,2), L_(quadPts([84,124],[100,144],[116,124]),'#b3463b',3));
+  if(eq.face==='clown')  ops.push(E_(100,116,9,9,'#e5484d',{stroke:'#b9343a',sw:1.5}), E_(97,113,2.5,2.5,'#ffffff'));
+  if(eq.face==='hero')   ops.push(P_([[54,96],[76,90],[100,97],[124,90],[146,96],[144,114],[122,116],[100,108],[78,116],[56,114]],'#4f8cff',{stroke:'#2f6ae0',sw:2}), E_(80,103,8,9,'#ffffff'), E_(120,103,8,9,'#ffffff'), E_(80,104,4.5,6,'#2b2b2b'), E_(120,104,4.5,6,'#2b2b2b'));
+  if(eq.face==='stache') ops.push(P_([[100,122],[86,117],[72,121],[68,130],[84,127],[100,129],[116,127],[132,130],[128,121],[114,117]],'#3b2a20',{stroke:'#2a1c14',sw:1.5}));
   if(eq.face==='glasses')    ops.push(E_(80,103,15,13,null,{stroke:'#374151',sw:3}), E_(120,103,15,13,null,{stroke:'#374151',sw:3}), L_([[95,103],[105,103]],'#374151',3), L_([[65,102],[51,100]],'#374151',3), L_([[135,102],[149,100]],'#374151',3));
   if(eq.face==='sunglasses') ops.push(E_(80,103,16,12,'#1f2937',{stroke:'#111827',sw:2}), E_(120,103,16,12,'#1f2937',{stroke:'#111827',sw:2}), L_([[96,102],[104,102]],'#111827',3), L_([[64,102],[51,100]],'#111827',3), L_([[136,102],[149,100]],'#111827',3));
   if(eq.face==='stars')      ops.push(P_(starPts(80,103,17,8),'#ffd166',{stroke:'#d49a00',sw:2}), P_(starPts(120,103,17,8),'#ffd166',{stroke:'#d49a00',sw:2}), L_([[94,103],[106,103]],'#d49a00',3));
+  if(eq.extra==='balloon') ops.push(L_([[161,228],[170,176]],'#6b7280',2), E_(172,152,17,23,'#e5484d',{stroke:'#b9343a',sw:2}), E_(166,143,4,7,'#ffffff',{op:.55}));
   if(eq.extra==='phones') ops.push(L_(arcPts(100,98,58,58,185,355,16),'#374151',8), R_(34,88,18,32,'#e5484d',{r:7,stroke:'#b9343a',sw:2}), R_(148,88,18,32,'#e5484d',{r:7,stroke:'#b9343a',sw:2}));
+  if(eq.hat==='beanie') ops.push(P_([...arcPts(100,86,54,46,180,360),[154,86]],'#4f8cff',{stroke:'#2f6ae0',sw:2}), R_(44,76,112,16,'#2f6ae0',{r:7}), E_(100,38,10,10,'#ffffff',{stroke:'#d1d5db',sw:1.5}));
+  if(eq.hat==='cowboy') ops.push(E_(100,76,74,11,'#8b5a2b',{stroke:'#5a3a1d',sw:2}), P_([...arcPts(100,76,38,40,180,360),[138,76]],'#a9744f',{stroke:'#5a3a1d',sw:2}), R_(62,66,76,8,'#5a3a1d'));
+  if(eq.hat==='ninja')  ops.push(R_(46,68,108,17,'#e5484d',{r:3,stroke:'#b9343a',sw:2}), P_([[150,72],[178,62],[172,78],[182,92],[150,84]],'#e5484d',{stroke:'#b9343a',sw:2}), R_(84,71,32,11,'#cbd5e1',{r:2,stroke:'#94a3b8',sw:1.5}));
+  if(eq.hat==='bunny')  ops.push(E_(74,24,12,32,'#ffffff',{stroke:'#d1d5db',sw:2}), E_(126,24,12,32,'#ffffff',{stroke:'#d1d5db',sw:2}), E_(74,26,6,22,'#ffb6c1'), E_(126,26,6,22,'#ffb6c1'));
+  if(eq.hat==='astro')  ops.push(E_(100,98,63,65,null,{stroke:'#e5e7eb',sw:9}), E_(100,98,58,60,null,{stroke:'#9ca3af',sw:2}), {t:'poly',pts:arcPts(100,98,46,48,205,250,8),fill:null,stroke:'#ffffff',sw:5,open:true,op:.7});
   if(eq.hat==='cap')    ops.push(P_([...arcPts(100,82,54,46,180,360),[154,82]],'#e5484d',{stroke:'#b9343a',sw:2}), R_(40,76,120,10,'#b9343a',{r:5}), E_(100,88,34,6,'#b9343a'));
   if(eq.hat==='crown')  ops.push(P_([[58,66],[58,32],[78,48],[100,22],[122,48],[142,32],[142,66]],'#ffd166',{stroke:'#d49a00',sw:2}), E_(78,57,4,4,'#e5484d'), E_(100,52,4,4,'#4f8cff'), E_(122,57,4,4,'#2fb36b'));
   if(eq.hat==='wizard') ops.push(P_([[50,72],[100,4],[150,72]],'#6d4bd8',{stroke:'#4a2fa8',sw:2}), E_(100,72,66,10,'#5a3bc0',{stroke:'#4a2fa8',sw:2}), T_(88,52,'⭐',16), T_(112,34,'✨',14));
@@ -688,15 +730,16 @@ function opsSVG(ops){
 const avatarSVG = (n, vb='0 0 200 240') => `<svg class="avatar" viewBox="${vb}">${opsSVG(avatarOps(n))}</svg>`;
 
 
-function toggleWear(name, slot, id, price){
-  const x = shopOf(name), c = coinsOf(name), own = x.owned.includes(slot+':'+id);
+function toggleWear(name, slot, id, price, lvReq=0){
+  const x = shopOf(name), c = coinsOf(name), own = x.owned.includes(slot+':'+id), myLv = levelOf(xpOf(name)).lv;
+  if(!own && lvReq > myLv) return avatar(name, `<div class="fb bad">Reach Lv ${lvReq} to unlock this! 升到 Lv ${lvReq} 才能買 (you're Lv ${myLv})</div>`);
   if(own){ if(x.equip[slot]===id) delete x.equip[slot]; else x.equip[slot] = id; setShop(name,x); return avatar(name, achHTML(checkAch(name))); }
   if(c < price) return avatar(name, `<div class="fb bad">Need ${price-c} more 🪙 — keep practicing! 再加油</div>`);
   addCoins(name,-price); x.owned.push(slot+':'+id); x.equip[slot] = id; setShop(name,x); avatar(name, achHTML(checkAch(name))); burst(20);
 }
 function avatar(name, msg=''){
   document.body.className = KIDS[name].cls; applyTheme(name); S = null;
-  const sh = shopOf(name), c = coinsOf(name), a = avatarOf(name);
+  const sh = shopOf(name), c = coinsOf(name), a = avatarOf(name), myLv = levelOf(xpOf(name)).lv;
   const sw = (arr,cur,key) => arr.map(v=>`<button class="swatch ${v===cur?'on':''}" data-av="${key}|${v}" style="background:${v}"></button>`).join('');
   app.innerHTML = `<div class="mid"><h1>👕 ${name}'s Avatar</h1><div class="sub">🪙 ${c} coins · answer questions to earn coins, then dress up! 賺金幣幫自己換裝</div>${msg}
     <div class="avwrap"><div class="card avprev">${avatarSVG(name)}</div>
@@ -705,22 +748,23 @@ function avatar(name, msg=''){
         <div class="avrow">Hair 髮型 ${AV.hairs.map(h=>`<button class="btn ghost sm ${h===a.hair?'on':''}" data-av="hair|${h}">${HAIR_NAMES[h]}</button>`).join('')}</div>
         <div class="avrow">Color 髮色 ${sw(AV.hcols,a.hc,'hc')}</div></div>
       ${Object.entries(WEAR).map(([slot,items])=>`<h3 style="margin:16px 0 8px">${WEAR_TITLES[slot]}</h3><div class="grid shop">${items.map(it=>{
-        const own = sh.owned.includes(slot+':'+it.id), on = sh.equip[slot]===it.id;
-        return `<button class="item ${on?'on':''}" data-wear="${slot}|${it.id}|${it.price}"><span class="e">${slot==='top'?shirtIcon(it.color,it.print):it.emoji}</span><small>${on?'✓ wearing':own?'owned':'🪙 '+it.price}</small></button>`; }).join('')}</div>`).join('')}
+        const own = sh.owned.includes(slot+':'+it.id), on = sh.equip[slot]===it.id, locked = !own && (it.lv||0) > myLv;
+        return `<button class="item ${on?'on':''} ${locked?'locked':''}" data-wear="${slot}|${it.id}|${it.price}|${it.lv||0}"><span class="e">${slot==='top'?shirtIcon(it.color,it.print):it.emoji}</span><small>${on?'✓ wearing':own?'owned':(locked?`🔒 Lv ${it.lv} · `:'')+'🪙 '+it.price}</small></button>`; }).join('')}</div>`).join('')}
     </div></div>
     <div class="row"><button class="btn" id="home">Home</button></div></div>`;
   $('#home').onclick = home;
   app.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{ const [k,v] = b.dataset.av.split('|'); setAvatar(name,k,v); avatar(name); });
-  app.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{ const [slot,id,price] = b.dataset.wear.split('|'); toggleWear(name,slot,id,+price); });
+  app.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{ const [slot,id,price,lvReq] = b.dataset.wear.split('|'); toggleWear(name,slot,id,+price,+lvReq); });
 }
 
 /* ---- multiplication mastery map ---- */
 const masteryOf = sk => (load()._mastery||{})[sk] || {};
 function masteryAdd(d, sk, log){
   d._mastery = d._mastery||{}; const m = d._mastery[sk] = d._mastery[sk]||{};
-  log.forEach(e=>{ if(!e.fact || e.fact[0]!=='m') return; const [a,b] = e.fact.slice(2).split('x').map(Number), k = mkey(a,b); m[k] = Math.min(4, Math.max(0, (m[k]||0) + (e.ok?1:-1))); });
+  log.forEach(e=>{ if(!e.fact || (e.fact[0]!=='m' && e.fact[0]!=='d')) return; let k;
+    if(e.fact[0]==='d'){ const [a,b] = e.fact.slice(2).split('/').map(Number); k = mkey(b, a/b); } else { const [a,b] = e.fact.slice(2).split('x').map(Number); k = mkey(a,b); } m[k] = Math.min(4, Math.max(0, (m[k]||0) + (e.ok?1:-1))); });
 }
-const mapDims = name => name==='Ethan' ? { rows:[1,2,3,4,5,6,7,8,9], cols:[1,2,3,4,5,6,7,8,9] } : { rows:[2,3,4], cols:[2,3,4,5,6,7,8,9] };
+const mapDims = name => name==='Ethan' ? { rows:[1,2,3,4,5,6,7,8,9], cols:[1,2,3,4,5,6,7,8,9] } : { rows:[2,3,4,5], cols:[2,3,4,5,6,7,8,9] };
 function validFacts(name){ const {rows,cols} = mapDims(name), set = new Set(); rows.forEach(r=>cols.forEach(c=>set.add(mkey(r,c)))); return [...set]; }
 const goldCount = name => { const m = masteryOf(name); return validFacts(name).filter(k=>(m[k]||0)>=MASTER_N).length; };
 function mastery(name){
@@ -1103,9 +1147,13 @@ function setupScratch(){
       else if(pen==='fire'){ g.lineWidth=9; g.strokeStyle = `hsl(${Math.random()*50} 100% ${50+Math.random()*12}%)`; }
       else if(pen==='galaxy'){ g.lineWidth=7; g.strokeStyle = `hsl(${230+Math.random()*90} 80% ${55+Math.random()*15}%)`; g.shadowColor='#a78bfa'; g.shadowBlur=12; }
       else if(pen==='glitter'){ g.strokeStyle = '#f5c542'; }
+      else if(pen==='neon'){ g.lineWidth=6; g.strokeStyle = '#22d3ee'; g.shadowColor='#22d3ee'; g.shadowBlur=16; }
+      else if(pen==='candy'){ g.lineWidth=8; g.strokeStyle = (hue=(hue+1)%12)<6 ? '#f472b6' : '#34d399'; }
+      else if(pen==='ocean'){ g.lineWidth=8; g.strokeStyle = `hsl(${175+Math.random()*45} 80% ${50+Math.random()*12}%)`; }
       else g.strokeStyle = pen;
     }
     g.stroke(); g.shadowBlur = 0;
+    if(pen==='ocean' && Math.random()<.12){ g.lineWidth=2; g.strokeStyle='#38bdf8'; g.beginPath(); g.arc(x1+(Math.random()-.5)*36, y1-6-Math.random()*20, 3+Math.random()*5, 0, 7); g.stroke(); }
     if(pen==='glitter' && Math.random()<.3){ g.font='16px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('✨', x1+(Math.random()-.5)*26, y1+(Math.random()-.5)*26); }
   }
 }
@@ -1180,7 +1228,7 @@ function finish(){
         if(e.fact){ if(!e.ok){ if(!wl.includes(e.fact)) wl.push(e.fact); } else wl = wl.filter(f=>f!==e.fact); }
       });
       d._weak[S.sk] = wl.slice(-12);
-      if(S.subject==='math') masteryAdd(d, S.sk, S.log);
+      if(S.subject==='math') masteryAdd(d, S.sk, S.log);   // (÷ answers count toward the matching × fact)
     }
     save(d);
     if(firstToday){
@@ -1243,11 +1291,11 @@ function sprint(name){
   const k = KIDS[name]; document.body.className = k.cls; applyTheme(name); S = null; leaveSprint();
   ADAPT = NOADAPT; rnd = makeRng('sprint|'+Math.random());
   const gen = name==='Ethan'
-    ? () => qMul(ri(2,9), ri(2,9), 'x')
+    ? () => rnd()<.7 ? qMul(ri(2,9), ri(2,9), 'x') : qDiv()
     : () => { const t = ri(0,3);
         if(t===0){ let a,b; do{ a=ri(2,9); b=ri(2,9); }while(a+b<11); return qAdd(a,b); }
         if(t===1){ const m = ri(11,18); return qSub(m, ri(m%10+1,9)); }
-        return qMul(pick([2,3,4,4]), ri(2,9), 'x'); };
+        return qMul(pick([2,3,4,4,5]), ri(2,9), 'x'); };
   SP = { name, gen, score:0, miss:0, input:'', q:gen(), end:Date.now()+60000, done:false };
   app.innerHTML = `<div class="top"><button class="back" id="back">←</button><div class="track"><div class="rail"><i id="tbar" style="width:100%;transition:width .15s linear;opacity:.8"></i></div></div><div class="count" id="tleft">60</div></div>
     <div class="narrow"><div class="card"><span class="tag">⏱️ 60-second sprint · score <span id="sc">0</span></span>
